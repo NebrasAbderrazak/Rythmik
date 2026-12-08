@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 [ -f .env ] || echo "VITE_SITE_URL=https://$DOMAIN" > .env
 
 npm ci
-npm test
+npm test -- --no-file-parallelism
 npm run build
 
 tar -czf /tmp/rythmik-dist.tgz -C dist .
