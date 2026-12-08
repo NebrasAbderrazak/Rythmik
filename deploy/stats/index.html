@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0e0e10">
+  <title>Rythmik · Usage</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Rythmik <span>usage</span></h1>
+    <button type="button" id="refresh" class="ghost" hidden>Refresh</button>
+    <button type="button" id="signout" class="ghost" hidden>Sign out</button>
+  </header>
+
+  <main>
+    <form id="login" class="card login" autocomplete="off">
+      <label for="key">Admin key</label>
+      <input id="key" type="password" spellcheck="false" autocapitalize="off" required>
+      <label class="check"><input id="remember" type="checkbox" checked> Remember on this device</label>
+      <button type="submit">Open</button>
+      <p id="error" class="error" role="alert"></p>
+    </form>
+
+    <div id="stats" hidden>
+      <p class="updated" id="updated"></p>
+
+      <section>
+        <h2>Visits</h2>
+        <div class="tiles">
+          <div class="tile big"><b data-k="total.opens"></b><span>studio opens</span></div>
+          <div class="tile"><b data-k="total.views"></b><span>landing page views</span></div>
+          <div class="tile"><b data-k="today.opens"></b><span>studio opens today</span></div>
+          <div class="tile"><b data-k="last7.opens"></b><span>studio opens, last 7 days</span></div>
+          <div class="tile"><b data-k="last30.opens"></b><span>studio opens, last 30 days</span></div>
+          <div class="tile"><b data-k="last7.views"></b><span>landing views, last 7 days</span></div>
+          <div class="tile"><b id="click"></b><span>of landing visitors open the studio</span></div>
+        </div>
+        <figure class="chart">
+          <figcaption>Landing page views and studio opens, last 30 days</figcaption>
+          <div id="chart-visits"></div>
+          <p class="legend"><i class="a"></i>landing views <i class="b"></i>studio opens</p>
+        </figure>
+      </section>
+
+      <section>
+        <h2>Making music</h2>
+        <div class="tiles">
+          <div class="tile big"><b data-k="total.exports"></b><span>WAV files exported (beats, songs, vocals, remixes)</span></div>
+          <div class="tile"><b data-k="total.play"></b><span>sessions that pressed play</span></div>
+          <div class="tile"><b data-k="total.record"></b><span>takes recorded in the booth</span></div>
+          <div class="tile"><b data-k="total.export-beat"></b><span>beats exported</span></div>
+          <div class="tile"><b data-k="total.export-song"></b><span>songs exported (beat + voice)</span></div>
+          <div class="tile"><b data-k="total.export-vocal"></b><span>vocals exported</span></div>
+          <div class="tile"><b data-k="total.export-remix"></b><span>remixes exported</span></div>
+        </div>
+        <figure class="chart">
+          <figcaption>Plays and exports per day</figcaption>
+          <div id="chart-music"></div>
+          <p class="legend"><i class="a"></i>sessions that played <i class="b"></i>exports</p>
+        </figure>
+      </section>
+
+      <section>
+        <h2>Sharing</h2>
+        <div class="tiles">
+          <div class="tile"><b data-k="total.share-link"></b><span>beat links copied</span></div>
+          <div class="tile"><b data-k="total.shared-open"></b><span>shared beats opened</span></div>
+          <div class="tile"><b data-k="total.clip"></b><span>video clips made</span></div>
+          <div class="tile"><b data-k="total.export-project"></b><span>project files saved</span></div>
+          <div class="tile"><b data-k="last7.share-link"></b><span>links, last 7 days</span></div>
+          <div class="tile"><b data-k="last7.clip"></b><span>clips, last 7 days</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>By week</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Week of</th><th>Views</th><th>Opens</th><th>Played</th><th>Takes</th><th>Exports</th><th>Links</th><th>Clips</th></tr></thead>
+            <tbody id="weeks"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="privacy">
+        <h2>What this counts</h2>
+        <p>Rythmik has no accounts and no server for beats or sounds: everything people make stays in their browser. When someone presses play, records a take, exports, copies a share link or makes a clip, the studio sends one empty request named after that action, nothing more.</p>
+        <p>The web server logs those requests and the page loads without IP addresses or browser details, so nobody can be told apart. "Sessions that pressed play" counts at most once per page load. Bots can inflate page views. Days are in UTC, and the numbers refresh every 5 minutes.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

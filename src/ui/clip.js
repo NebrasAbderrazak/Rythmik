@@ -7,6 +7,7 @@ import { clipScene, clipLayout, drawClip, envelope, CLIP_SIZES } from './clipdra
 import { clipSupport, openClipAudio, recordClip } from './cliprecord.js';
 import { helpLabel, helpTip } from './helptip.js';
 import { el, downloadBlob, setUnavailable, isUnavailable } from './dom.js';
+import { count } from './count.js';
 
 export const CLIP_BARS = [4, 8, 16];
 export const MAX_CLIP_SECONDS = 60;
@@ -243,6 +244,7 @@ export function createClipPanel({
       });
       const filename = `rythmik-clip.${out.ext}`;
       downloadBlob(out.blob, filename, out.mime);
+      count('clip');
       const extra = [];
       if (hiddenSeen) extra.push('This tab was hidden for a moment, so check the video and record it again if it stutters.');
       if (out.ext === 'webm') extra.push('This browser saves WebM video; if an app refuses it, make the clip in Chrome, Edge or Safari to get MP4.');

@@ -17,6 +17,7 @@ import { getDefaultStorage, loadSavedPattern, createAutosave } from './persisten
 import { saveBackup, loadBackup } from './backup.js';
 import { sharedCode } from './sharelink.js';
 import { el, led, text, isTyping } from './dom.js';
+import { count } from './count.js';
 
 const MODE_HELP = { beat: 'modeBeat', booth: 'modeBooth', remix: 'modeRemix' };
 // Space only toggles playback when focus is not on something Space already operates.
@@ -450,6 +451,7 @@ export function mountApp(root, engine) {
       let started;
       try {
         started = engine.start();
+        count('play', { once: true });
       } catch (err) {
         started = Promise.reject(err);
       }
@@ -539,6 +541,7 @@ export function mountApp(root, engine) {
 
   const startCode = sharedCode(location.hash);
   applyRoute(parseRoute(location.hash));
+  if (startCode !== null) count('shared-open');
   if (startCode !== null) openShared(startCode, { firstVisit: !savedPattern && !savedBroken });
   if (savedBroken) status.show('Your saved beat could not be read, so a preset was loaded. A copy of it is kept in this browser.', { error: true });
   renderBpm(engine.getPattern().bpm);

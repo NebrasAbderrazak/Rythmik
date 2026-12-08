@@ -71,7 +71,7 @@ describe('landing page HTML', () => {
   it('lists the five things the studio does and the promise', () => {
     const names = [...doc.querySelectorAll('.ld-feat__name')].map((n) => n.textContent.trim());
     expect(names).toEqual(['Beat', 'Booth', 'Remix', 'Samples', 'Export']);
-    expect(doc.querySelector('.ld-promise').textContent).toMatch(/Free\.\s+No account\.\s+Nothing leaves your browser\./);
+    expect(doc.querySelector('.ld-promise').textContent).toMatch(/Free\.\s+No account\.\s+Your sounds stay in your browser./);
   });
 
   it('ships the first groove as a static lit grid', () => {

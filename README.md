@@ -1,6 +1,6 @@
 # Rythmik
 
-Make beats in your browser, then rap over them. A step sequencer with a synthesized drum kit and 808, a recording booth and a remix deck for your own songs, built with Vite, vanilla JavaScript and the Web Audio API. No samples, no backend, no network requests: the production build is plain static files.
+Make beats in your browser, then rap over them. A step sequencer with a synthesized drum kit and 808, a recording booth and a remix deck for your own songs, built with Vite, vanilla JavaScript and the Web Audio API. No samples, no backend, no account: the production build is plain static files, and beats, takes and songs never leave the browser.
 
 ## Features
 **Landing page**
@@ -179,6 +179,11 @@ add_header Content-Security-Policy "default-src 'self'; script-src 'self' blob:;
 `blob:` is needed because the audio clock runs in a small inline Worker (so the beat keeps time in background tabs) and mic capture uses an inline AudioWorklet; `data:` covers the panel texture.
 
 The build uses relative asset paths (`base: './'`), so it also works from a subfolder.
+
+## Usage counts and the stats page
+On the live https site the studio sends one empty request per action (`/e/play` once per page load, `/e/record`, `/e/export-beat`, `/e/export-song`, `/e/export-vocal`, `/e/export-remix`, `/e/export-project`, `/e/share-link`, `/e/shared-open`, `/e/clip`). Nothing else goes with it: no sound, file name, id or cookie. Local dev and tests send nothing (see `src/ui/count.js`).
+
+nginx logs those requests and the two page loads without IP addresses. `deploy/stats/stats.py` turns the log into numbers every 5 minutes, shown at `/admin/` behind a key. `deploy/deploy.sh` sets all of it up; the key is made on the first run and kept in `~/.rythmik-admin-key.txt`, never in this repo.
 
 ## Project structure
 ```

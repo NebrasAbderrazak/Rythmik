@@ -1,0 +1,15 @@
+# /etc/logrotate.d/rythmik: the stats job keeps day counts in
+# /var/lib/rythmik/days.json, so old logs can go.
+/var/log/rythmik/*.log {
+    weekly
+    rotate 8
+    missingok
+    notifempty
+    compress
+    delaycompress
+    create 0640 www-data adm
+    sharedscripts
+    postrotate
+        if [ -f /var/run/nginx.pid ]; then kill -USR1 "$(cat /var/run/nginx.pid)"; fi
+    endscript
+}

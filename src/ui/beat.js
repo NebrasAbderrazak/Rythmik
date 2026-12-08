@@ -12,6 +12,7 @@ import { shareUrl, copyText } from './sharelink.js';
 import { createClipPanel, beatClipSource } from './clip.js';
 import { helpLabel, helpTip } from './helptip.js';
 import { el, silk, led, downloadBlob, setUnavailable } from './dom.js';
+import { count } from './count.js';
 
 const SWING_MAX = MAX_SWING || 0.6; // knob shows 0..100%
 const BAR = 16;
@@ -1362,6 +1363,7 @@ export function mountBeat(engine, { status, loadWithUndo, editWithUndo, sampler 
     try {
       const blob = await sampler.exportProject(engine.getPattern());
       downloadBlob(blob, PROJECT_FILENAME, 'application/json');
+      count('export-project');
       status.show(`Saved ${PROJECT_FILENAME}.`);
     } catch (err) {
       console.error('Rythmik: project export', err);
@@ -1412,6 +1414,7 @@ export function mountBeat(engine, { status, loadWithUndo, editWithUndo, sampler 
       const { code, dropped } = await encodeShare(engine.getPattern());
       const url = shareUrl(code);
       const copied = await copyText(url);
+      count('share-link');
       const sounds = dropped.length
         ? ' Your own sounds do not travel in links, so those tracks are left out: use Export project to send them.'
         : '';
@@ -1526,6 +1529,7 @@ export function mountBeat(engine, { status, loadWithUndo, editWithUndo, sampler 
       const buffer = await renderBeat(pattern, { bars: Number(barsSelect.value) });
       const filename = `rythmik-beat-${Math.round(pattern.bpm)}bpm.wav`;
       downloadBlob(encodeWav(buffer, { bitDepth: 16 }), filename, 'audio/wav');
+      count('export-beat');
       setWavMsg(`Saved ${filename}.`);
     } catch (err) {
       console.error('Rythmik: beat export', err);

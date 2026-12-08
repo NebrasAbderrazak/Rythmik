@@ -6,6 +6,7 @@ import { helpLabel, helpTip } from './helptip.js';
 import { getDefaultStorage } from './persistence.js';
 import { formatBpm } from './format.js';
 import { el, led, downloadBlob, setUnavailable, isUnavailable } from './dom.js';
+import { count } from './count.js';
 
 export const REMIX_KEY = 'rythmik:remix';
 
@@ -751,6 +752,7 @@ export function mountRemix(remix, { storage = getDefaultStorage() } = {}) {
       const buffer = await remix.render({ loopOnly: exportLoopOnly(), withBeat: exportWithBeat() });
       const filename = remixFileName(name);
       downloadBlob(encodeWav(buffer, { bitDepth: 16 }), filename, 'audio/wav');
+      count('export-remix');
       setMsg(exportMsg, `Saved ${filename}.`);
     } catch (err) {
       console.error('Rythmik: remix export', err);

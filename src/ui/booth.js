@@ -6,6 +6,7 @@ import { helpLabel, helpTip } from './helptip.js';
 import { formatBpm } from './format.js';
 import { el, silk, led, isTyping, downloadBlob, setUnavailable, isUnavailable } from './dom.js';
 import { revealSampler, samplerErrorText } from './sampler.js';
+import { count } from './count.js';
 
 const BAR_OPTIONS = [2, 4, 8, 16];
 const OFFSET_MIN = -200;
@@ -733,6 +734,7 @@ export function mountBooth(engine, { remix = null, onLockChange = () => {}, isAc
       const pending = booth.record();
       render();
       take = await pending;
+      if (take) count('record');
     } catch (err) {
       if (err?.message === 'too-many-takes') {
         setMicMsg(TAKES_FULL, true);
@@ -827,6 +829,7 @@ export function mountBooth(engine, { remix = null, onLockChange = () => {}, isAc
         : await booth.renderVocal(take.id, { processed: !dry });
       const filename = `rythmik-${kind}${dry ? '-dry' : ''}-take-${takeNumber(take)}.wav`;
       downloadBlob(encodeWav(buffer, { bitDepth: 16 }), filename, 'audio/wav');
+      count(kind === 'mix' ? 'export-song' : 'export-vocal');
       setExportMsg(`Saved ${filename}.`);
     } catch (err) {
       console.error('Rythmik: export', err);
