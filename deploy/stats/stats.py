@@ -25,7 +25,7 @@ LINE = re.compile(r"^(\d{4}-\d{2}-\d{2})T\S+ (\d{3}) \d+ (\S+)$")
 
 
 def key_for(status, path):
-    if path == "/" and status in ("200", "304"):
+    if path in ("/", "/index.html") and status in ("200", "304"):
         return "views"
     if path in ("/studio/", "/studio/index.html") and status in ("200", "304"):
         return "opens"

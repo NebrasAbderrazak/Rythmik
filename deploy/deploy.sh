@@ -32,7 +32,7 @@ if ! ssh "$HOST" test -f /etc/nginx/conf.d/rythmik-stats.conf; then
     'limit_req_zone $binary_remote_addr zone=rk_events:1m rate=60r/m;' \
     'map $http_authorization $rk_admin_ok {' \
     '    default 0;' \
-    "    \"Bearer $key\" 1;" \
+    "    \"~^Bearer $key\$\" 1;" \
     '}' \
     | ssh "$HOST" 'umask 077; cat > /etc/nginx/conf.d/rythmik-stats.conf'
   unset key
@@ -67,7 +67,7 @@ fi
 # Sites set up before the stats page get its include after their root line.
 cp /etc/nginx/sites-available/rythmik /tmp/rythmik-site.bak
 grep -q rythmik-stats.conf /etc/nginx/sites-available/rythmik || \
-  sed -i "/root $ROOT;/a\    include /etc/nginx/snippets/rythmik-stats.conf;" /etc/nginx/sites-available/rythmik
+  sed -i "\\|root $ROOT;|a\\    include /etc/nginx/snippets/rythmik-stats.conf;" /etc/nginx/sites-available/rythmik
 # The server hosts other sites: never leave a config behind that nginx rejects.
 if ! nginx -t; then
   cp /tmp/rythmik-site.bak /etc/nginx/sites-available/rythmik
