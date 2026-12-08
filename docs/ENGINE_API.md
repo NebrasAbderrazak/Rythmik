@@ -474,3 +474,28 @@ exists. `renderBeat`, the booth mix and the remix beat include samples through t
   sample region the pattern uses; renderMix and remix renders use them too.
 - The log drum is monophonic like the 808 and slides between adjacent different notes; slides only start from
   a note that actually played on the step before.
+
+## Sharing and clips
+
+### Share a beat by link (`src/audio/share.js`, no DOM)
+- `SHARE_VERSION = 1`, `MAX_SHARE_CODE = 8000` (characters), inflated JSON capped at 256 KB.
+- `async encodeShare(pattern)` returns `{ code, dropped }`.
+  - `code` is URL safe (`[A-Za-z0-9_-]`), first character is the format: `'1'` = deflate-raw + base64url, `'0'` = plain base64url when `CompressionStream` is missing.
+  - Sample tracks (`isSampleId`) cannot travel in a link: they are removed from the pattern (tracks, mixer, steps, fx sends) and their ids returned in `dropped`.
+  - Throws `Error('This beat is too big to share as a link.')` if the code would pass `MAX_SHARE_CODE`.
+- `async decodeShare(code)` returns a normalized v4 pattern (via `parsePattern`). Throws an `Error` with a plain sentence for anything bad (unknown format, broken data, too large, not a pattern). Never trusts the input.
+- Link format (built by the UI): `<studio url>#beat?b=<code>`. The code is in the hash, so it never reaches the server.
+
+### Clip timeline (`src/audio/clip.js`, no DOM)
+- `clipTimeline(pattern, { bars, delay })` returns `{ duration, stepDur, slots }` for drawing a video in sync with `renderBeat(pattern, { bars })`.
+  - `slots[]` = one per step played, in time order: `{ time, gridTime, section, step, length, hits }` where `hits` is `[{ id, v, r, time }]` for the audible steps that sound in that slot. Mute/solo are respected. Chance uses the same per-pass rolls as the render (`chanceRoll`), so a hit the render skips is missing here too.
+  - Slot `time` = grid time + pattern swing. Hit `time` = when that hit first sounds: track swing, nudge, micro timing and flam lead applied, never before 0 (the render has no lead-in).
+  - `bars`: whole number 1..64 (default 4), else `RangeError`. `delay` (s, default 0) is added to every slot and hit time.
+  - `duration` = length of the bars without the tail.
+- The clip's audio is the existing `renderBeat(pattern, { bars })` (beat) or `booth.renderMix(takeId)` (beat + take).
+
+### As built
+- `share.js` also exports `MAX_SHARE_JSON` (262144) and `toBase64Url(bytes)` / `fromBase64Url(text)` (null on bad input).
+- The packed JSON is a compact form: default step fields, default mixer channels and default fx sends are left out and trailing empty steps trimmed; `parsePattern` fills them back in. Preset codes are 191 (Empty) to 479 (Amapiano) characters.
+- decodeShare sentences: link broken or incomplete; more data than a beat can hold (code over 8000 chars, or over 256 KB inflated, where the stream is cancelled); made by a newer version (unknown format digit or pattern version); browser cannot open compressed links (no `DecompressionStream`); link does not contain a beat. Sample tracks named in a link are removed on decode too.
+- The master chain delays the audio about 17 ms (compressor look-ahead). For frame-exact video use `clipTimeline(p, { bars, delay: await measureChainDelay(sampleRate) })`; `measureChainDelay` is re-exported from `clip.js`.

@@ -1,0 +1,171 @@
+<!doctype html>
+<!-- Source of public/og.png (1200x630). Render it with: npm run og -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Rythmik link preview</title>
+    <style>
+      @font-face {
+        font-family: 'Chakra Petch';
+        font-weight: 600;
+        src: url('../../node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-600-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Chakra Petch';
+        font-weight: 700;
+        src: url('../../node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2') format('woff2');
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 1200px; height: 630px; overflow: hidden; background: #12100e; }
+      body {
+        position: relative;
+        font-family: 'Chakra Petch', Consolas, monospace;
+        color: #f0e9dd;
+        -webkit-font-smoothing: antialiased;
+      }
+      .panel {
+        position: absolute;
+        inset: 22px;
+        padding: 44px 56px 0;
+        border: 1px solid #0c0a08;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #2a2520, #221e1a 220px);
+        box-shadow: inset 0 1px 0 rgba(255, 240, 220, 0.1), inset 0 -3px 0 rgba(0, 0, 0, 0.4);
+      }
+      .screw {
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #5b5248 0 4px, #191613 4.5px 6.5px, transparent 7px);
+      }
+      .screw.a { top: 12px; left: 12px; }
+      .screw.b { top: 12px; right: 12px; }
+      .screw.c { bottom: 12px; left: 12px; }
+      .screw.d { bottom: 12px; right: 12px; }
+      .silk {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: #cfc5b4;
+      }
+      .led {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #d9ffc4, #7ed957 55%, #4f9a33);
+        box-shadow: 0 0 12px 2px rgba(126, 217, 87, 0.5);
+      }
+      h1 {
+        margin: 14px 0 0 -6px;
+        font-size: 176px;
+        font-weight: 700;
+        line-height: 0.88;
+        letter-spacing: -0.015em;
+        text-transform: uppercase;
+        text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8), 0 3px 0 rgba(0, 0, 0, 0.45);
+      }
+      .line { margin-top: 18px; font-size: 34px; font-weight: 600; line-height: 1.2; }
+      .key {
+        position: absolute;
+        top: 36px;
+        right: 56px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        height: 56px;
+        padding: 0 28px;
+        border: 1px solid #16300b;
+        border-radius: 8px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.12)), #7ed957;
+        color: #0d1a06;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.55),
+          inset 0 -4px 0 rgba(0, 0, 0, 0.18),
+          0 6px 0 #2b5a19,
+          0 7px 0 #0b0907,
+          0 0 44px -4px rgba(126, 217, 87, 0.5);
+      }
+      .key i {
+        width: 0;
+        height: 0;
+        border-style: solid;
+        border-width: 9px 0 9px 15px;
+        border-color: transparent transparent transparent #0d1a06;
+      }
+      .well {
+        position: absolute;
+        left: 56px;
+        right: 56px;
+        bottom: 52px;
+        display: grid;
+        gap: 9px;
+        padding: 18px 22px;
+        border: 1px solid #000;
+        border-radius: 8px;
+        background: linear-gradient(180deg, #0f0d0b, #141210);
+        box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 240, 220, 0.08);
+      }
+      .row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+      .group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+      .pad {
+        height: 36px;
+        border: 1px solid #0c0a08;
+        border-radius: 6px;
+        background: linear-gradient(180deg, rgba(255, 240, 220, 0.09), rgba(255, 240, 220, 0) 45%, rgba(0, 0, 0, 0.18)), #3c362f;
+        box-shadow: inset 0 1px 0 rgba(255, 240, 220, 0.14), inset 0 -3px 0 rgba(0, 0, 0, 0.28), 0 3px 0 #050403;
+      }
+      .group:nth-child(odd) .pad { background-color: #4a4239; }
+      .pad.x {
+        border-color: #1f3a12;
+        background: radial-gradient(120% 90% at 50% 30%, #c6f5ad 0%, #7ed957 40%, #4f9a33 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 3px 0 #050403, 0 0 18px -2px rgba(126, 217, 87, 0.55);
+      }
+      .pad.o {
+        border-color: #1f3a12;
+        background: radial-gradient(120% 90% at 50% 30%, #87c068 0%, #5c9a3f 45%, #3a6a26 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -3px 0 rgba(0, 0, 0, 0.2), 0 3px 0 #050403;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="panel">
+      <span class="screw a"></span><span class="screw b"></span><span class="screw c"></span><span class="screw d"></span>
+      <p class="silk"><span class="led"></span>Browser drum machine</p>
+      <h1>Rythmik</h1>
+      <p class="line">Beat maker. Rap booth. Remix deck.</p>
+      <div class="key"><i></i>Free, no account</div>
+      <div class="well" id="well"></div>
+    </div>
+    <script>
+      // x is a hit, o a soft hit
+      const rows = ['x......x..x.....', '....x.......x...', 'x.o.x.o.x.o.x.oo', 'x.........x.....'];
+      const well = document.getElementById('well');
+      for (const row of rows) {
+        const line = document.createElement('div');
+        line.className = 'row';
+        for (let g = 0; g < 4; g++) {
+          const group = document.createElement('div');
+          group.className = 'group';
+          for (let i = 0; i < 4; i++) {
+            const pad = document.createElement('span');
+            const cell = row[g * 4 + i];
+            pad.className = cell === '.' ? 'pad' : `pad ${cell}`;
+            group.append(pad);
+          }
+          line.append(group);
+        }
+        well.append(line);
+      }
+    </script>
+  </body>
+</html>

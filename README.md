@@ -3,6 +3,11 @@
 Make beats in your browser, then rap over them. A step sequencer with a synthesized drum kit and 808, a recording booth and a remix deck for your own songs, built with Vite, vanilla JavaScript and the Web Audio API. No samples, no backend, no network requests: the production build is plain static files.
 
 ## Features
+**Landing page**
+- The site root is a light landing page (no audio code) with one button into the studio, which lives at `/studio/`
+- Old links to the root with `#beat`, `#booth`, `#remix`, `#guide` or a shared beat are forwarded to the studio
+- Social links are placeholders until you fill in `src/landing/links.js`
+
 **Beat**
 - 16 synthesized sounds: kick, snare, clap, hats, rim, shaker, toms, crash, ride, cowbell, conga, snap, 808 and an amapiano log drum
 - 35 presets across hip-hop, afro, latin, electronic and more, plus Rythmik originals
@@ -51,7 +56,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173 for the landing page, or http://localhost:5173/studio/ for the studio.
 
 ## Test
 
@@ -67,16 +72,33 @@ Audio tests render offline in Node (via `node-web-audio-api`) and check for sile
 npm run build
 ```
 
-The static site is written to `dist/`. Preview it with:
+The static site is written to `dist/` (`index.html` for the landing, `studio/index.html` for the app). Preview it with:
 
 ```bash
 npm run preview
 ```
 
+### Link previews
+Previews on social apps need absolute URLs. Copy `.env.example` to `.env` and set your address before building:
+
+```bash
+VITE_SITE_URL=https://rythmik.example.com
+```
+
+The build then adds `og:url`, `og:image`, `twitter:image` and a canonical link to both pages. Without it those tags are left out and everything else still works.
+
+The preview image `public/og.png` and `public/apple-touch-icon.png` are rendered from `scripts/og/*.html` with a headless Chrome or Edge. After editing them, run:
+
+```bash
+npm run og
+```
+
+If the browser is not found, set `BROWSER_PATH` to its executable.
+
 ## Deploy to a VPS with nginx
 Replace `user@your-server` and `rythmik.example.com` with your own values. Use SSH keys; never put passwords or keys in this repo.
 
-1. Build locally:
+1. Build locally (with `VITE_SITE_URL` set in `.env`, see above):
 
 ```bash
 npm ci && npm run build
@@ -105,12 +127,14 @@ server {
     root /var/www/rythmik;
     index index.html;
 
-    # Routes live in the URL hash, so missing files can simply 404
+    # Two pages: / (landing) and /studio/ (the app). Routes inside the app
+    # live in the URL hash, so missing files can simply 404
     location / {
         try_files $uri $uri/ =404;
     }
 
-    location = /index.html {
+    # Both index.html files must always be fresh
+    location ~ /index\.html$ {
         add_header Cache-Control "no-cache";
     }
 
@@ -159,7 +183,10 @@ The build uses relative asset paths (`base: './'`), so it also works from a subf
 ## Project structure
 ```
 src/audio/   Web Audio engine, scheduler, synthesized voices, presets, pattern format (no DOM)
-src/ui/      Interface, styling, persistence
+src/ui/      Studio interface, styling, persistence
+src/landing/ Landing page (no audio code), social links config
+studio/      HTML entry of the studio page
+scripts/     Link preview tags and the preview image source
 tests/       Vitest tests (audio rendered offline)
 docs/        Engine API reference
 ```

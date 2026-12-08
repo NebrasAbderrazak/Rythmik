@@ -4,8 +4,12 @@ import { emptyPattern, normalizePattern } from '../audio/pattern.js';
 import { humanize, randomizeTrack, makeFill, clearTrack } from '../audio/groove.js';
 import { renderBeat, EXPORT_BARS } from '../audio/export.js';
 import { encodeWav } from '../audio/wav.js';
+import { encodeShare } from '../audio/share.js';
 import { createKnob } from './knob.js';
 import { downloadPattern, readPatternFile, EXPORT_FILENAME, PROJECT_FILENAME, MAX_PROJECT_BYTES } from './persistence.js';
+import { loadBackup, clearBackup } from './backup.js';
+import { shareUrl, copyText } from './sharelink.js';
+import { createClipPanel, beatClipSource } from './clip.js';
 import { helpLabel, helpTip } from './helptip.js';
 import { el, silk, led, downloadBlob, setUnavailable } from './dom.js';
 
@@ -203,7 +207,7 @@ const sampleError = (err) => {
  * Advanced-only parts carry .rk-adv. loadWithUndo / editWithUndo are owned by the app so Undo
  * survives view switches.
  */
-export function mountBeat(engine, { status, loadWithUndo, editWithUndo, sampler = null, afterAudio = () => {} }) {
+export function mountBeat(engine, { status, loadWithUndo, editWithUndo, sampler = null, afterAudio = () => {}, storage = null, quiet = () => {} }) {
   const fxBaselines = baselineFx();
   const has = (name) => typeof engine[name] === 'function';
 
@@ -627,6 +631,45 @@ export function mountBeat(engine, { status, loadWithUndo, editWithUndo, sampler 
     wavMsg,
   ]);
 
+  // ---------- export clip ----------
+  const clip = createClipPanel({
+    label: 'Export clip (video)',
+    lengths: true,
+    hint: 'A vertical video for TikTok, Reels and Shorts. It records in real time and you hear it while it records.',
+    getBpm: () => lastPattern.bpm,
+    quiet,
+    prepare: ({ bars }) => {
+      const pattern = engine.getPattern();
+      return beatClipSource(pattern, { bars, title: PRESETS[matchPreset(pattern)]?.name || '', nameOf: trackName });
+    },
+  });
+  const clipModule = el('section', { class: 'rk-module rk-module--col', 'aria-labelledby': 'rk-clip-h' }, [
+    helpLabel('clipExport', { tag: 'h3', id: 'rk-clip-h', className: 'rk-module__head' }),
+    clip.el,
+  ]);
+
+  // ---------- share link ----------
+  const shareBtn = el('button', { type: 'button', class: 'rk-key rk-share__go', text: 'Share link' });
+  const shareField = el('input', { type: 'text', class: 'rk-textfield rk-share__url', readonly: true, 'aria-label': 'Link to your beat' });
+  const shareCopyBtn = el('button', { type: 'button', class: 'rk-key', text: 'Copy' });
+  const shareManual = el('div', { class: 'rk-share__manual', hidden: true }, [shareField, shareCopyBtn]);
+  const shareMsg = el('p', { class: 'rk-msg', role: 'status' });
+  const backupBtn = el('button', { type: 'button', class: 'rk-key', text: 'Bring my beat back' });
+  const backupDropBtn = el('button', { type: 'button', class: 'rk-key', text: 'Discard it' });
+  const backupRow = el('div', { class: 'rk-subpanel rk-share__backup', hidden: true }, [
+    helpLabel('shareBackup', { id: 'rk-backup-label' }),
+    el('p', { class: 'rk-hint', text: 'The beat you had before the shared link is kept in this browser.' }),
+    el('div', { class: 'rk-btnrow', role: 'group', 'aria-labelledby': 'rk-backup-label' }, [backupBtn, backupDropBtn]),
+  ]);
+  const shareModule = el('section', { class: 'rk-module rk-module--col', 'aria-labelledby': 'rk-share-h' }, [
+    helpLabel('shareLink', { tag: 'h3', id: 'rk-share-h', className: 'rk-module__head' }),
+    el('div', { class: 'rk-btnrow' }, [shareBtn]),
+    el('p', { class: 'rk-hint', text: 'Anyone who opens the link gets this beat. Nothing is uploaded: the beat is inside the link.' }),
+    shareManual,
+    shareMsg,
+    backupRow,
+  ]);
+
   // ---------- files ----------
   const exportBtn = el('button', { type: 'button', class: 'rk-key', 'aria-label': 'Export pattern as JSON file', text: 'Export' });
   const importBtn = el('button', { type: 'button', class: 'rk-key', 'aria-label': 'Import pattern from JSON file', text: 'Import' });
@@ -654,7 +697,8 @@ export function mountBeat(engine, { status, loadWithUndo, editWithUndo, sampler 
     samplerSlot,
     el('div', { class: 'rk-band' }, [feelModule]),
     el('div', { class: 'rk-band' }, [fxModule]),
-    el('div', { class: 'rk-band' }, [exportModule, fileModule]),
+    el('div', { class: 'rk-band' }, [exportModule, clipModule]),
+    el('div', { class: 'rk-band' }, [shareModule, fileModule]),
   ]);
 
   // ---------- grid building ----------
@@ -1354,6 +1398,115 @@ export function mountBeat(engine, { status, loadWithUndo, editWithUndo, sampler 
     }
   });
 
+  // share link
+  let sharing = false;
+  function setShareMsg(t, error = false) {
+    shareMsg.textContent = t;
+    shareMsg.classList.toggle('is-error', error);
+  }
+  shareBtn.addEventListener('click', async () => {
+    if (sharing) return;
+    sharing = true;
+    shareBtn.setAttribute('aria-busy', 'true');
+    try {
+      const { code, dropped } = await encodeShare(engine.getPattern());
+      const url = shareUrl(code);
+      const copied = await copyText(url);
+      const sounds = dropped.length
+        ? ' Your own sounds do not travel in links, so those tracks are left out: use Export project to send them.'
+        : '';
+      shareField.value = url;
+      shareManual.hidden = copied;
+      if (copied) {
+        setShareMsg(`Link copied. Paste it anywhere to share this beat.${sounds}`);
+      } else {
+        setShareMsg(`Your link is ready. Press Copy, or select it and copy it yourself.${sounds}`);
+        shareField.focus();
+        shareField.select();
+      }
+    } catch (err) {
+      shareManual.hidden = true;
+      if (/too big/i.test(err?.message || '')) {
+        setShareMsg('This beat is too big to share as a link. Save it with Export instead.', true);
+      } else {
+        console.error('Rythmik: share link', err);
+        setShareMsg('Could not make a link for this beat.', true);
+      }
+    }
+    sharing = false;
+    shareBtn.removeAttribute('aria-busy');
+  });
+  shareField.addEventListener('focus', () => shareField.select());
+  shareCopyBtn.addEventListener('click', async () => {
+    let ok = await copyText(shareField.value);
+    if (!ok) {
+      shareField.focus();
+      shareField.select();
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
+    }
+    setShareMsg(ok ? 'Link copied.' : 'Copying is blocked here. Select the link and copy it yourself.', !ok);
+  });
+
+  // the beat put aside when a shared link was opened
+  function renderBackup() {
+    backupRow.hidden = !loadBackup(storage);
+  }
+  function dropBackup() {
+    clearBackup(storage);
+    renderBackup();
+  }
+  /** Loads a beat that came in a link. Undo, or the kept copy, brings the old one back. */
+  function loadShared(pattern, { kept = false } = {}) {
+    const before = currentPreset;
+    page = 0;
+    engine.setEditSection?.('A');
+    loadWithUndo(pattern, 'Loaded a shared beat.', null, {
+      onUndo: () => {
+        // the copy kept for this load is not needed any more
+        if (kept) dropBackup();
+        currentPreset = before;
+        renderPresets();
+      },
+    });
+    currentPreset = matchPreset(engine.getPattern());
+    renderPresets();
+    renderBackup();
+  }
+  backupBtn.addEventListener('click', () => {
+    if (locked) return;
+    const mine = loadBackup(storage);
+    if (!mine) {
+      renderBackup();
+      return;
+    }
+    const shared = engine.getPattern();
+    page = 0;
+    engine.setEditSection?.('A');
+    loadWithUndo(mine, 'Brought back your own beat.', shareBtn, {
+      onUndo: () => {
+        currentPreset = matchPreset(shared);
+        renderPresets();
+      },
+    });
+    currentPreset = matchPreset(engine.getPattern());
+    renderPresets();
+    dropBackup();
+    shareBtn.focus();
+  });
+  backupDropBtn.addEventListener('click', () => {
+    if (!confirmPress(backupDropBtn, 'Discard for good?')) {
+      status.show('Press again to discard the beat you had before the shared link. It cannot come back.');
+      return;
+    }
+    dropBackup();
+    status.show('Discarded the kept beat.');
+    shareBtn.focus();
+  });
+
   // export beat
   let rendering = false;
   function setWavMsg(t, error = false) {
@@ -1493,8 +1646,13 @@ export function mountBeat(engine, { status, loadWithUndo, editWithUndo, sampler 
     }
   }
 
+  let clipBpm = lastPattern.bpm;
   engine.onPatternChange((p) => {
     lastPattern = p;
+    if (p.bpm !== clipBpm) {
+      clipBpm = p.bpm;
+      clip.refresh();
+    }
     requestRender();
   });
   engine.onStateChange(({ isPlaying }) => setPlaying(isPlaying));
@@ -1502,6 +1660,7 @@ export function mountBeat(engine, { status, loadWithUndo, editWithUndo, sampler 
 
   render(engine.getPattern());
   renderPresets();
+  renderBackup();
   setPlaying(engine.isPlaying);
 
   return {
@@ -1511,7 +1670,15 @@ export function mountBeat(engine, { status, loadWithUndo, editWithUndo, sampler 
       locked = on;
       for (const c of [importBtn, ...presetButtons]) c.disabled = on;
       if (sampler) projImportBtn.disabled = on;
+      backupBtn.disabled = on;
+      // a clip stops the beat, which would drop the take
+      clip.setBlocked(on);
       lockNote.hidden = !on;
+    },
+    loadShared,
+    /** True while a clip records. */
+    get clipBusy() {
+      return clip.busy;
     },
     // Re-sync after the transport starts/stops (state events may not fire for failed starts).
     setPlaying,

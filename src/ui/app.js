@@ -2,6 +2,7 @@ import { MIN_BPM, MAX_BPM } from '../audio/engine.js';
 import { PRESETS } from '../audio/presets.js';
 import { createRemix } from '../audio/remix.js';
 import { createSampler } from '../audio/sampler.js';
+import { decodeShare } from '../audio/share.js';
 import { mountBeat } from './beat.js';
 import { mountBooth } from './booth.js';
 import { mountSampler } from './sampler.js';
@@ -13,6 +14,8 @@ import { helpLabel, helpTip, closeHelp } from './helptip.js';
 import { parseRoute, routeHash, MODES } from './router.js';
 import { loadAdvanced, saveAdvanced, hasToured, markToured } from './settings.js';
 import { getDefaultStorage, loadSavedPattern, createAutosave } from './persistence.js';
+import { saveBackup, loadBackup } from './backup.js';
+import { sharedCode } from './sharelink.js';
 import { el, led, text, isTyping } from './dom.js';
 
 const MODE_HELP = { beat: 'modeBeat', booth: 'modeBooth', remix: 'modeRemix' };
@@ -35,7 +38,8 @@ export function mountApp(root, engine) {
 
   // pattern lifecycle (before any view renders)
   let savedBroken = false;
-  engine.setPattern(loadSavedPattern(storage, { onBroken: () => (savedBroken = true) }) ?? PRESETS.afroBass.pattern);
+  const savedPattern = loadSavedPattern(storage, { onBroken: () => (savedBroken = true) });
+  engine.setPattern(savedPattern ?? PRESETS.afroBass.pattern);
   const status = createStatus();
   let applyingLoad = false; // setPattern from a load is not a user edit
 
@@ -94,7 +98,10 @@ export function mountApp(root, engine) {
 
   const header = el('header', { class: 'rk-header' }, [
     el('div', { class: 'rk-brand' }, [
-      el('h1', { class: 'rk-logo' }, [led('rk-led--logo'), el('span', { text: 'Rythmik' })]),
+      el('h1', { class: 'rk-logo' }, [
+        // the nameplate leads back to the start page
+        el('a', { class: 'rk-logo__link', href: '../', title: 'Back to the start page' }, [led('rk-led--logo'), el('span', { text: 'Rythmik' })]),
+      ]),
       el('p', { class: 'rk-tagline', text: 'Make beats in your browser.' }),
     ]),
     el('div', { class: 'rk-header__controls' }, [
@@ -168,7 +175,19 @@ export function mountApp(root, engine) {
     getSampler: () => sampler,
   });
   sampler = makeSampler(boothView.booth);
-  const beatView = mountBeat(engine, { status, loadWithUndo, editWithUndo, sampler, afterAudio: renderAudioNote });
+  const beatView = mountBeat(engine, {
+    status,
+    loadWithUndo,
+    editWithUndo,
+    sampler,
+    afterAudio: renderAudioNote,
+    storage,
+    // a clip plays its own sound while it records
+    quiet: () => {
+      engine.stop();
+      remix.stop();
+    },
+  });
   beatView.setAdvanced(advanced);
   const remixView = mountRemix(remix, { storage });
   const samplerView = sampler ? mountSamplerSafe() : null;
@@ -297,7 +316,37 @@ export function mountApp(root, engine) {
     applyRoute(next);
   }
 
-  const onLocation = () => applyRoute(parseRoute(location.hash), { focus: true });
+  // A beat that arrives in a link (#beat?b=<code>). It becomes the beat; the one it
+  // replaces is kept in this browser until the user takes it back or discards it.
+  let sharedSeq = 0;
+  async function openShared(code, { firstVisit = false } = {}) {
+    const seq = ++sharedSeq;
+    let pattern;
+    try {
+      pattern = await decodeShare(code);
+    } catch (err) {
+      if (seq === sharedSeq) {
+        status.show(`${err?.message || 'This beat link could not be opened.'} Your beat is unchanged.`, { error: true });
+      }
+      return;
+    }
+    if (seq !== sharedSeq) return;
+    if (boothLocked) {
+      status.show('A shared beat cannot load while a take records. Open the link again when the take is done.', { error: true });
+      return;
+    }
+    // on a first visit there is only the starter preset, nothing of the user's to keep
+    const fresh = !firstVisit && !loadBackup(storage);
+    const kept = fresh && saveBackup(engine.getPattern(), storage);
+    beatView.loadShared(pattern, { kept });
+  }
+
+  // applyRoute rewrites the hash to the plain route, so a refresh does not load the link again.
+  const onLocation = () => {
+    const code = sharedCode(location.hash);
+    applyRoute(parseRoute(location.hash), { focus: true });
+    if (code !== null) openShared(code);
+  };
   window.addEventListener('hashchange', onLocation);
   window.addEventListener('popstate', onLocation);
 
@@ -488,7 +537,9 @@ export function mountApp(root, engine) {
     if (document.visibilityState === 'hidden') flushSave();
   });
 
+  const startCode = sharedCode(location.hash);
   applyRoute(parseRoute(location.hash));
+  if (startCode !== null) openShared(startCode, { firstVisit: !savedPattern && !savedBroken });
   if (savedBroken) status.show('Your saved beat could not be read, so a preset was loaded. A copy of it is kept in this browser.', { error: true });
   renderBpm(engine.getPattern().bpm);
   renderPlaying(engine.isPlaying);

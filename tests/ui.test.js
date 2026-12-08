@@ -120,6 +120,7 @@ describe('help dictionary', () => {
     'pitchEdit', 'sections', 'addB', 'removeB', 'stepLength', 'barPage', 'chainSimple', 'chain',
     'humanize', 'randomize', 'autoFill', 'clearTrack', 'toolTrack', 'addTrack', 'editTracks', 'removeTrack', 'moveTrack',
     'missingSample', 'trackFeel', 'trackSwing', 'trackNudge', 'projectFile',
+    'clipExport', 'clipBars', 'clipSize', 'clipTake', 'clipTitle', 'shareLink', 'shareBackup',
     ...Object.keys(SAMPLER_HELP),
   ];
 

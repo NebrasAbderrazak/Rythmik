@@ -20,7 +20,7 @@ export const HELP = {
   undo: {
     term: 'Undo',
     sub: 'bring back your beat',
-    text: 'Brings back the pattern you had before loading a preset or file; it disappears after a few seconds or once you edit.',
+    text: 'Brings back the pattern you had before loading a preset, a file or a shared link; it disappears after a few seconds or once you edit.',
   },
   play: {
     term: 'Play / Stop',
@@ -95,6 +95,36 @@ export const HELP = {
     term: 'Pattern file',
     sub: 'JSON',
     text: 'Export saves your pads and settings as a small file, and Import loads one back, so you can keep or share beats.',
+  },
+  shareLink: {
+    term: 'Share link',
+    sub: 'send your beat',
+    text: 'Copies a link that holds your whole beat, so anyone who opens it gets the same pads, tempo and effects; sounds you recorded or loaded yourself do not fit in a link.',
+  },
+  shareBackup: {
+    term: 'Your own beat',
+    sub: 'kept for you',
+    text: 'Opening a shared link replaces the beat on screen, so the one you had before is kept in this browser until you bring it back or discard it.',
+  },
+  clipExport: {
+    term: 'Export clip',
+    sub: 'vertical video',
+    text: 'Records a tall video of the machine playing your beat, ready to post on TikTok, Reels or Shorts; it takes as long as the clip, and the tab must stay in front.',
+  },
+  clipBars: {
+    term: 'Clip length',
+    sub: 'bars',
+    text: 'How long the video is, in bars of four beats; short clips of 8 bars or so work best in a feed.',
+  },
+  clipTitle: {
+    term: 'Title',
+    sub: 'on the display',
+    text: 'The name shown on the display in the video; leave it empty to show the preset or take name.',
+  },
+  clipSize: {
+    term: 'Resolution',
+    sub: 'video size',
+    text: 'How many pixels the video has: 1080 x 1920 is the sharp standard, 720 x 1280 makes a smaller file and is easier on slow devices.',
   },
   presetGenre: {
     term: 'Genre',
@@ -325,6 +355,11 @@ export const HELP = {
     term: 'Export vocal',
     sub: 'voice only',
     text: 'Saves only your voice from the picked take as a WAV file, for mixing in another app.',
+  },
+  clipTake: {
+    term: 'Clip with your take',
+    sub: 'vertical video',
+    text: 'Records a tall video of the beat and your picked take with its voice effects, ready to post on TikTok, Reels or Shorts; keep the tab in front while it records.',
   },
   vocalFx: {
     term: 'Vocal file',
@@ -568,7 +603,7 @@ export const GUIDE_SECTIONS = [
   {
     id: 'beat',
     title: 'Making a beat',
-    keys: ['modeBeat', 'play', 'tempo', 'presets', 'presetGenre', 'presetOriginal', 'undo', 'pads', 'sounds', 'exportBeat', 'beatBars', 'patternFile'],
+    keys: ['modeBeat', 'play', 'tempo', 'presets', 'presetGenre', 'presetOriginal', 'undo', 'pads', 'sounds', 'exportBeat', 'beatBars', 'clipExport', 'clipBars', 'shareLink', 'shareBackup', 'patternFile'],
   },
   {
     id: 'grooves',
@@ -582,7 +617,7 @@ export const GUIDE_SECTIONS = [
   {
     id: 'booth',
     title: 'Recording in the booth',
-    keys: ['modeBooth', 'input', 'mic', 'level', 'monitoring', 'takeBars', 'countIn', 'record', 'takes', 'takePlay', 'takeDelete', 'previewStop', 'exportMix', 'exportVocal', 'vocalFx'],
+    keys: ['modeBooth', 'input', 'mic', 'level', 'monitoring', 'takeBars', 'countIn', 'record', 'takes', 'takePlay', 'takeDelete', 'previewStop', 'exportMix', 'exportVocal', 'vocalFx', 'clipTake'],
   },
   {
     id: 'effects',
@@ -604,7 +639,7 @@ export const GUIDE_SECTIONS = [
     title: 'Advanced controls',
     keys: [
       'advanced', 'swing', 'master', 'volume', 'mute', 'solo', 'bassNotes',
-      'modeChance', 'modePitch', 'modeFlam', 'pitchEdit', 'removeB', 'chain', 'moveTrack', 'trackFeel', 'trackSwing', 'trackNudge', 'projectFile',
+      'modeChance', 'modePitch', 'modeFlam', 'pitchEdit', 'removeB', 'chain', 'moveTrack', 'trackFeel', 'trackSwing', 'trackNudge', 'projectFile', 'clipTitle', 'clipSize',
       'fxEchoTime', 'fxFilter', 'fxDrive', 'fxSends',
       'voiceKey', 'voiceScale', 'voiceTune', 'voiceRetune', 'voiceReverb', 'voiceEcho', 'latency', 'latencyOffset',
       'remixSpeedFine', 'remixKeepPitch', 'remixManualBpm',
@@ -680,6 +715,26 @@ export const GUIDE_RECIPES = [
       'Check Song tempo shows a number; if not, press Tap along with the song.',
       'In BOOTH, set Record over to Remix and record your takes.',
       'Export the mix in step 5, or Export remix in REMIX for the song alone.',
+    ],
+  },
+  {
+    title: 'Share a beat with a link',
+    steps: [
+      'In BEAT, scroll down and press Share link: the link is copied for you.',
+      'Paste the link in a message, a bio or a post.',
+      'Whoever opens it lands in the studio with your beat loaded and can press Play right away.',
+      'Sounds you recorded or loaded yourself do not travel in a link: use Export project for those.',
+      'If you open a link from someone else, your own beat is kept: press Undo, or Bring my beat back under Share link.',
+    ],
+  },
+  {
+    title: 'Post a clip on TikTok, Reels or Shorts',
+    steps: [
+      'In BEAT, scroll down to Export clip and choose a length, for example 8 bars.',
+      'Press Export clip and keep the tab in front: the video records in real time while you hear it.',
+      'When it says Saved, the video file is in your downloads folder, ready to upload.',
+      'For a clip with your voice, record a take in BOOTH and press Clip with your take in step 5.',
+      'Press Cancel clip if you change your mind; nothing is saved.',
     ],
   },
   ...(SAMPLER_GUIDE?.recipe ? [SAMPLER_GUIDE.recipe] : []),
